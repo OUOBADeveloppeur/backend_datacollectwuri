@@ -6,8 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class Region extends Model
 {
-    protected $fillable = ['id', 'name'];
-    public $incrementing = false;
+    protected $fillable = ['name'];
 
     public function provinces()
     {

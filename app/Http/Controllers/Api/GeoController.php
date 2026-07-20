@@ -73,7 +73,6 @@ class GeoController extends Controller
     public function storeRegion(Request $request): JsonResponse
     {
         $data = $request->validate([
-            'id'   => 'required|integer|unique:regions,id',
             'name' => 'required|string|max:100',
         ]);
         $region = Region::create($data);
@@ -103,7 +102,6 @@ class GeoController extends Controller
     public function storeProvince(Request $request): JsonResponse
     {
         $data = $request->validate([
-            'id'        => 'required|integer|unique:provinces,id',
             'region_id' => 'required|integer|exists:regions,id',
             'name'      => 'required|string|max:100',
         ]);
@@ -137,7 +135,6 @@ class GeoController extends Controller
     public function storeCommune(Request $request): JsonResponse
     {
         $data = $request->validate([
-            'id'          => 'required|integer|unique:communes,id',
             'province_id' => 'required|integer|exists:provinces,id',
             'name'        => 'required|string|max:150',
         ]);

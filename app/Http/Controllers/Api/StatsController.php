@@ -29,7 +29,7 @@ class StatsController extends Controller
                 'regionName' => $this->getRegionName((int) $regionId),
                 'count'      => $group->count(),
             ];
-        })->values();
+        })->sortBy('regionName')->values();
 
         // Agents actifs uniques
         $activeAgentsCount = $centres->pluck('nom_collecteur')->unique()->count();
@@ -37,7 +37,7 @@ class StatsController extends Controller
         // Distribution par type de bâtiment
         $buildingTypeDistribution = $centres->groupBy('type_batiment')->map(function ($group, $type) {
             return ['type' => $type, 'count' => $group->count()];
-        })->values();
+        })->sortBy('type')->values();
 
         // Timeline des collectes (par mois)
         $collectionTimeline = $centres->groupBy(function ($centre) {

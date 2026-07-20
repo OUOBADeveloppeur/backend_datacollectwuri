@@ -10,14 +10,14 @@ return new class extends Migration
     {
         // Régions (ex: KADIOGO, GUIRIKO, ...)
         Schema::create('regions', function (Blueprint $table) {
-            $table->unsignedInteger('id')->primary();
+            $table->increments('id');
             $table->string('name', 100);
             $table->timestamps();
         });
 
         // Provinces (IDs ex: 101, 201, 202, ...)
         Schema::create('provinces', function (Blueprint $table) {
-            $table->unsignedInteger('id')->primary();
+            $table->increments('id');
             $table->unsignedInteger('region_id');
             $table->string('name', 100);
             $table->foreign('region_id')->references('id')->on('regions')->onDelete('cascade');
@@ -26,7 +26,7 @@ return new class extends Migration
 
         // Communes (IDs ex: 10101, 20101, ...)
         Schema::create('communes', function (Blueprint $table) {
-            $table->unsignedInteger('id')->primary();
+            $table->increments('id');
             $table->unsignedInteger('province_id');
             $table->string('name', 150);
             $table->foreign('province_id')->references('id')->on('provinces')->onDelete('cascade');

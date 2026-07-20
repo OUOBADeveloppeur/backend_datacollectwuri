@@ -6,8 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class Commune extends Model
 {
-    protected $fillable = ['id', 'province_id', 'name'];
-    public $incrementing = false;
+    protected $fillable = ['province_id', 'name'];
 
     public function province()
     {
