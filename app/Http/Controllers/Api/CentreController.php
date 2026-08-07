@@ -156,16 +156,28 @@ class CentreController extends Controller
             $data['groupes_specifiques'] = json_decode($data['groupes_specifiques'], true) ?? [];
         }
 
-        // Upload photo 1
+        // Upload photo 1 (multipart OU base64)
         if ($request->hasFile('centerPhoto')) {
             $path = $request->file('centerPhoto')->store('centres/photos', 'public');
             $data['chemin_photo_centre'] = $path;
+        } elseif (!empty($data['center_photo_base64'])) {
+            $imageData = base64_decode($data['center_photo_base64']);
+            $filename = 'centres/photos/' . uniqid('photo_') . '.jpg';
+            \Illuminate\Support\Facades\Storage::disk('public')->put($filename, $imageData);
+            $data['chemin_photo_centre'] = $filename;
+            unset($data['center_photo_base64']);
         }
 
-        // Upload photo 2
+        // Upload photo 2 (multipart OU base64)
         if ($request->hasFile('centerPhoto2')) {
             $path = $request->file('centerPhoto2')->store('centres/photos', 'public');
             $data['chemin_photo_centre2'] = $path;
+        } elseif (!empty($data['center_photo2_base64'])) {
+            $imageData = base64_decode($data['center_photo2_base64']);
+            $filename = 'centres/photos/' . uniqid('photo2_') . '.jpg';
+            \Illuminate\Support\Facades\Storage::disk('public')->put($filename, $imageData);
+            $data['chemin_photo_centre2'] = $filename;
+            unset($data['center_photo2_base64']);
         }
 
         $data['user_id']   = $user->id;

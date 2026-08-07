@@ -120,6 +120,8 @@ class Centre extends Model
             'specialObservations'   => 'observations_particulieres',
             'centerPhotoPath'       => 'chemin_photo_centre',
             'centerPhoto2Path'      => 'chemin_photo_centre2',
+            'centerPhotoBase64'     => 'center_photo_base64',
+            'centerPhoto2Base64'    => 'center_photo2_base64',
             'isSynced'              => 'est_synchronise',
         ];
 
