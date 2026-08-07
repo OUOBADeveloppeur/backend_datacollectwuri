@@ -31,8 +31,8 @@ class StatsController extends Controller
             ];
         })->sortBy('regionName')->values();
 
-        // Agents actifs uniques
-        $activeAgentsCount = $centres->pluck('nom_collecteur')->unique()->count();
+        // Agents actifs (inscrits en base de données)
+        $activeAgentsCount = \App\Models\User::where('role', 'AGENT')->count();
 
         // Distribution par type de bâtiment
         $buildingTypeDistribution = $centres->groupBy('type_batiment')->map(function ($group, $type) {
