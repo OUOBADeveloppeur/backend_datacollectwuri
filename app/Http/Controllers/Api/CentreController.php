@@ -20,7 +20,7 @@ class CentreController extends Controller
     {
         $user = $request->user();
 
-        $query = Centre::query()->orderByDesc('date_collecte');
+        $query = Centre::with('user')->orderByDesc('date_collecte');
 
         if ($user->isAgent()) {
             $query->where('user_id', $user->id);
@@ -62,6 +62,7 @@ class CentreController extends Controller
     public function show(Request $request, Centre $centre): JsonResponse
     {
         $this->authorizeAccess($request, $centre);
+        $centre->load('user');
         return response()->json(['data' => new CentreResource($centre)]);
     }
 

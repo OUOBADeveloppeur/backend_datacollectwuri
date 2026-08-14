@@ -14,6 +14,8 @@ class CentreResource extends JsonResource
             'collectorName'          => $this->nom_collecteur,
             'collectionDate'         => $this->date_collecte?->toIso8601String(),
             'userId'                 => $this->user_id,
+            'syncUserName'           => $this->user ? $this->user->full_name : null,
+            'syncUserUsername'       => $this->user ? $this->user->username : null,
             'centerName'             => $this->nom_centre,
             'regionId'               => $this->region_id,
             'provinceId'             => $this->province_id,
