@@ -64,9 +64,9 @@ class AdminSeeder extends Seeder
         }
 
         $password = (string) config('app.admin_password');
-        if (strlen($password) < 12) {
+        if (strlen($password) < 8) {
             throw new \RuntimeException(
-                'Définissez ADMIN_PASSWORD (12 caractères minimum) dans le .env du serveur, puis relancez config:cache.'
+                'Définissez ADMIN_PASSWORD (8 caractères minimum) dans le .env du serveur, puis relancez config:cache.'
             );
         }
 

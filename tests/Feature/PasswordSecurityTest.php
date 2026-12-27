@@ -34,7 +34,7 @@ class PasswordSecurityTest extends TestCase
         foreach (['court1A', 'toutenminuscules1', 'SansAucunChiffre'] as $weak) {
             $this->postJson('/api/users', $data + ['password' => $weak])->assertJsonValidationErrors('password');
         }
-        $this->postJson('/api/users', $data + ['password' => 'Solide-Phrase-2027'])->assertCreated();
+        $this->postJson('/api/users', $data + ['password' => 'Agent127'])->assertCreated();
     }
 
     public function test_connexion_bloquee_apres_cinq_echecs(): void
