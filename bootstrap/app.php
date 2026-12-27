@@ -15,6 +15,9 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Nginx (même machine) transmet la vraie adresse du client
+        $middleware->trustProxies(at: '127.0.0.1');
+
         // Enregistrement du middleware de rôle
         $middleware->alias([
             'role' => RoleMiddleware::class,

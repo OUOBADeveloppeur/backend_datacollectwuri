@@ -20,7 +20,8 @@ class CentreController extends Controller
     {
         $user = $request->user();
 
-        $query = Centre::with('user')->orderByDesc('date_collecte');
+        // L'id départage les dates identiques, sinon la pagination est instable
+        $query = Centre::with('user')->orderByDesc('date_collecte')->orderByDesc('id');
 
         if ($user->isAgent()) {
             $query->where('user_id', $user->id);

@@ -8,40 +8,12 @@ use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 class AuthController extends Controller
 {
-    /**
-     * POST /api/auth/register
-     * Crée un compte AGENT (accessible depuis le web Angular).
-     */
-    public function register(Request $request): JsonResponse
-    {
-        $validated = $request->validate([
-            'username' => 'required|string|max:50|unique:users,username',
-            'fullName' => 'required|string|max:150',
-            'password' => 'required|string|min:6|confirmed',
-            'regionId' => 'nullable|integer',
-        ]);
-
-        $user = User::create([
-            'username'  => $validated['username'],
-            'full_name' => $validated['fullName'],
-            'password'  => Hash::make($validated['password']),
-            'role'      => 'AGENT',
-            'region_id' => $validated['regionId'] ?? null,
-        ]);
-
-        $token = $user->createToken('wuri-token')->plainTextToken;
-
-        return response()->json([
-            'message' => 'Compte créé avec succès.',
-            'token'   => $token,
-            'user'    => new UserResource($user),
-        ], 201);
-    }
-
     /**
      * POST /api/auth/login
      * Connexion pour Angular (web) et Flutter (mobile).
@@ -53,13 +25,24 @@ class AuthController extends Controller
             'password' => 'required|string',
         ]);
 
+        // 5 échecs maximum par minute pour un même identifiant et une même adresse
+        $limiterKey = 'login:' . Str::lower($request->username) . '|' . $request->ip();
+        if (RateLimiter::tooManyAttempts($limiterKey, 5)) {
+            return response()->json([
+                'message' => 'Trop de tentatives. Réessayez dans ' . RateLimiter::availableIn($limiterKey) . ' secondes.',
+            ], 429);
+        }
+
         $user = User::where('username', $request->username)->first();
 
         if (!$user || !Hash::check($request->password, $user->password)) {
+            RateLimiter::hit($limiterKey, 60);
             throw ValidationException::withMessages([
                 'username' => ['Identifiant ou mot de passe incorrect.'],
             ]);
         }
+
+        RateLimiter::clear($limiterKey);
 
         // Révocation des anciens tokens (connexion unique) - DÉSACTIVÉ pour permettre le multi-appareils
         // $user->tokens()->delete();

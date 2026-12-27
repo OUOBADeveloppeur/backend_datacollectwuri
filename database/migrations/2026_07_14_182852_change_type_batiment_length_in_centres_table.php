@@ -12,6 +12,11 @@ return new class extends Migration
      */
     public function up(): void
     {
+        // SQLite (tests) n'applique pas la longueur des VARCHAR
+        if (DB::getDriverName() === 'sqlite') {
+            return;
+        }
+
         DB::statement('ALTER TABLE centres ALTER COLUMN type_batiment TYPE VARCHAR(100);');
     }
 
@@ -20,6 +25,10 @@ return new class extends Migration
      */
     public function down(): void
     {
+        if (DB::getDriverName() === 'sqlite') {
+            return;
+        }
+
         DB::statement('ALTER TABLE centres ALTER COLUMN type_batiment TYPE VARCHAR(20);');
     }
 };

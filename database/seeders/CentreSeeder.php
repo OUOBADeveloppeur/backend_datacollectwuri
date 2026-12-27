@@ -10,6 +10,12 @@ class CentreSeeder extends Seeder
 {
     public function run(): void
     {
+        // Données de démonstration : jamais sur le serveur
+        if (app()->isProduction()) {
+            $this->command?->warn('CentreSeeder ignoré en production.');
+            return;
+        }
+
         $agent1 = User::where('username', 'agent1')->first();
         $agent2 = User::where('username', 'agent2')->first();
         $agent3 = User::where('username', 'agent3')->first();

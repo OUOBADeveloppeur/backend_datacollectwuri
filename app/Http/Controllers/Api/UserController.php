@@ -9,6 +9,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rules\Password;
 
 class UserController extends Controller
 {
@@ -31,7 +32,7 @@ class UserController extends Controller
         $validated = $request->validate([
             'username' => 'required|string|max:50|unique:users,username',
             'fullName' => 'required|string|max:150',
-            'password' => 'required|string|min:6',
+            'password' => ['required', 'string', Password::defaults()],
             'role'     => 'required|in:ADMIN,AGENT',
             'regionId' => 'nullable|integer',
         ]);
@@ -67,7 +68,7 @@ class UserController extends Controller
         $validated = $request->validate([
             'username' => 'sometimes|string|max:50|unique:users,username,' . $user->id,
             'fullName' => 'sometimes|string|max:150',
-            'password' => 'sometimes|string|min:6',
+            'password' => ['sometimes', 'string', Password::defaults()],
             'role'     => 'sometimes|in:ADMIN,AGENT',
             'regionId' => 'nullable|integer',
         ]);
@@ -80,6 +81,12 @@ class UserController extends Controller
         if (array_key_exists('regionId', $validated)) $updateData['region_id'] = $validated['regionId'];
 
         $user->update($updateData);
+
+        // Un nouveau mot de passe ferme les autres sessions ouvertes avec l'ancien
+        if (isset($updateData['password'])) {
+            $current = $request->user()->currentAccessToken();
+            $user->tokens()->where('id', '!=', $current?->id)->delete();
+        }
 
         return response()->json([
             'message' => 'Utilisateur mis à jour.',

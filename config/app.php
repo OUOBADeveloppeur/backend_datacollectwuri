@@ -15,6 +15,10 @@ return [
 
     'name' => env('APP_NAME', 'Laravel'),
 
+    // Mots de passe utilisés par les seeders (voir AdminSeeder)
+    'admin_password' => env('ADMIN_PASSWORD'),
+    'agent_password' => env('AGENT_PASSWORD'),
+
     /*
     |--------------------------------------------------------------------------
     | Application Environment

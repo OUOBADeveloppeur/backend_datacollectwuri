@@ -18,8 +18,8 @@ use Illuminate\Support\Facades\Route;
 
 // ── Auth (publique) ──────────────────────────────────────────────────────────
 Route::prefix('auth')->group(function () {
-    Route::post('register', [AuthController::class, 'register']);
-    Route::post('login',    [AuthController::class, 'login']);
+    // Pas d'inscription publique : seul un admin crée des comptes (POST /api/users)
+    Route::post('login', [AuthController::class, 'login']);
 });
 
 // ── Routes protégées par Sanctum ────────────────────────────────────────────

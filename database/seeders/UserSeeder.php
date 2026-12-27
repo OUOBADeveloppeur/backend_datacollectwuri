@@ -10,12 +10,18 @@ class UserSeeder extends Seeder
 {
     public function run(): void
     {
+        // Données de démonstration : jamais sur le serveur
+        if (app()->isProduction()) {
+            $this->command?->warn('UserSeeder ignoré en production.');
+            return;
+        }
+
         // Administrateur principal
         User::updateOrCreate(
             ['username' => 'admin'],
             [
                 'full_name' => 'Administrateur Principal',
-                'password'  => Hash::make('admin123'),
+                'password'  => Hash::make(AdminSeeder::localPassword('admin_password', 'ADMIN_PASSWORD')),
                 'role'      => 'ADMIN',
                 'region_id' => null,
             ]
@@ -33,7 +39,7 @@ class UserSeeder extends Seeder
                 ['username' => $agent['username']],
                 [
                     'full_name' => $agent['full_name'],
-                    'password'  => Hash::make('agent123'),
+                    'password'  => Hash::make(AdminSeeder::localPassword('agent_password', 'AGENT_PASSWORD')),
                     'role'      => 'AGENT',
                     'region_id' => $agent['region_id'],
                 ]
